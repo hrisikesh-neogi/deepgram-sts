@@ -8,7 +8,7 @@ class SentimentAnalyzer:
         self.prompt = ChatPromptTemplate.from_template("""
         Analyze the sentiment of the following text.
 
-        Text: "{user_input}"
+        Text: "{input}"
 
         Return JSON strictly in this format:
         {{
@@ -18,9 +18,9 @@ class SentimentAnalyzer:
         self.parser = JsonOutputParser()
         self.chain = self.prompt | llm | self.parser
 
-    def score(self, user_input: str) -> float:
+    def score(self, text_input: str) -> float:
         """
         Runs the sentiment chain and extracts float score.
         """
-        result = self.chain.invoke({"user_input": user_input})
+        result = self.chain.invoke({"input": text_input})
         return float(result["sentiment"])

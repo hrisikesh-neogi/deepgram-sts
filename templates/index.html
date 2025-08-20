@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Voice Chatbot</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM"
+          crossorigin="anonymous">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row p-1">
+            <div class="col-9">
+                <img src="/static/icons/logo.png" alt="logo" width="180" class="logo-round">
+            </div>
+            <div class="col-3 pt-2">
+                <div style="text-align: right;">
+                    <span class="mx-3">Version 0.0.1</span>
+                    <img src="/static/icons/user.png" alt="user-icon" class="mx-3">
+                </div>
+            </div>
+        </div>
+
+        <div class="row mx-2">
+            <h3 id="no-chat" class="no-chat">What can I assist you with for all your rent or lease-related inquiries?</h3>
+
+            <div class="chat-container" id="chatContainer"></div>
+
+            <div class="input-controls-wrapper">
+                <div class="input-container">
+                    <input class="form-control input-search" disabled
+                           placeholder="Click the mic icon and speak your search term." aria-label="Search">
+
+                    <div class="icons-div">
+                        <button id="micButton" class="mic-button mic-inactive" title="Click to start recording">
+                            <svg id="micIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" fill="currentColor"/>
+                                <path d="M17.3 11c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-1.7z" fill="currentColor"/>
+                            </svg>
+                            <span id="micStatus">Start</span>
+                        </button>
+
+                        <button id="muteButton" class="mute-button" style="display: none;" title="Mute/Unmute microphone">
+                            <svg id="muteIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" fill="currentColor"/>
+                                <path d="M17.3 11c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-1.7z" fill="currentColor"/>
+                            </svg>
+                        </button>
+
+                        <img src="/static/icons/loader.gif" alt="loader" class="mx-1" width="50" id="loader-gif" style="display: none;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz"
+            crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked@2.0.0/marked.min.js"></script>
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
