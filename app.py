@@ -11,6 +11,8 @@ import queue
 import logging
 import time
 from src.utils import remove_md_asterisks
+from src.constants.session import SESSION_ID
+from src.utils.session_summary_db import save_summary, get_summary
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
@@ -157,8 +159,8 @@ async def process_audio(websocket: WebSocket):
                 "status": "Processing..."
             })
 
-            output = orchestrator.ask(user_input=query,
-                                      user_sentiment=user_sentiment_score)
+            # Orchestrate
+            output = orchestrator.ask(user_input=query, user_sentiment=user_sentiment_score, session_id=SESSION_ID)
             response = output['response']
             assistant_sentiment_score = output['assistant_sentiment_score']
 
@@ -217,6 +219,35 @@ def audio_listener():
 async def get(request: Request):
     """Serve the main page."""
     return templates.TemplateResponse("index.html", {"request": request})
+
+@app.get("/admin")
+async def admin_dashboard(request: Request):
+    """Render the admin summary dashboard."""
+    try:
+        summary_text = get_summary(SESSION_ID)
+    except Exception:
+        summary_text = ""
+    return templates.TemplateResponse(
+        "admin_summary.html",
+        {
+            "request": request,
+            "summary": summary_text,
+            "session_id": SESSION_ID,
+            "status": "ok"
+        }
+    )
+
+@app.post("/chat_summary")
+async def chat_summary():
+    """Generate and store summary for the session."""
+    logging.info("/chat_summary endpoint hit")
+    try:
+        summary_text = getattr(orchestrator, "get_summary", lambda session_id: "")(SESSION_ID)
+        save_summary(SESSION_ID, summary_text)
+    except Exception as e:
+        logging.error(f"Error generating summary: {e}")
+        summary_text = ""
+    return JSONResponse({"summary": summary_text, "session_id": SESSION_ID, "status": "ok"})
 
 
 @app.websocket("/ws")

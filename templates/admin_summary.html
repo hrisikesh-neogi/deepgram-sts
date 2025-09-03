@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Summary Dashboard - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .admin-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .session-info {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 1rem;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 1rem;
+        }
+
+        .summary-content {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1.5rem;
+            border: 1px solid #e9ecef;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .badge-session {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+        }
+
+        .badge-timestamp {
+            background: linear-gradient(45deg, #2ed573, #17c0eb);
+        }
+
+        .refresh-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .refresh-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .no-summary {
+            text-align: center;
+            color: #6c757d;
+            font-style: italic;
+            padding: 3rem;
+        }
+
+        .loading-spinner {
+            display: none;
+        }
+
+        .error-alert {
+            display: none;
+        }
+
+        .stats-row {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="mb-0">
+                        <i class="bi bi-graph-up-arrow"></i>
+                        Chat Summary Dashboard
+                    </h1>
+                    <p class="mb-0 opacity-75">Internal monitoring and analytics</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button id="refreshBtn" class="btn btn-light refresh-btn">
+                        <i class="bi bi-arrow-clockwise"></i>
+                        Refresh Summary
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Stats Row -->
+        <div class="stats-row">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number" id="sessionCount">1</div>
+                        <div class="stat-label">Active Session</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number" id="lastUpdated">--</div>
+                        <div class="stat-label">Last Updated</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number" id="summaryLength">0</div>
+                        <div class="stat-label">Summary Length</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number" id="refreshCount">0</div>
+                        <div class="stat-label">Refresh Count</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div class="loading-spinner text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Fetching summary data...</p>
+        </div>
+
+        <!-- Error Alert -->
+        <div class="alert alert-danger error-alert" role="alert">
+            <i class="bi bi-exclamation-triangle"></i>
+            <span id="errorMessage">Failed to load summary data</span>
+        </div>
+
+        <!-- Summary Content -->
+        <div class="summary-card card" id="summaryCard">
+            <div class="card-body">
+                <div class="session-info">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <span class="badge badge-session me-2">Session ID</span>
+                            <code id="sessionId">Loading...</code>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <span class="badge badge-timestamp">
+                                <i class="bi bi-clock"></i>
+                                <span id="timestamp">Loading...</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <h5 class="card-title">
+                    <i class="bi bi-chat-square-text"></i>
+                    Conversation Summary
+                </h5>
+
+                <div class="summary-content" id="summaryContent">
+                    <div class="no-summary">
+                        <i class="bi bi-chat-square-dots fs-1 text-muted mb-3"></i>
+                        <p>No conversation summary available yet.</p>
+                        <small>Summary will be generated after conversation ends.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Log Preview -->
+        <div class="mt-4">
+            <div class="card summary-card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-terminal"></i>
+                        Recent System Logs
+                    </h5>
+                    <div class="summary-content" id="systemLogs" style="max-height: 300px; overflow-y: auto;">
+                        <div class="text-muted">System logs will appear here...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        class SummaryDashboard {
+            constructor() {
+                this.refreshCount = 0;
+                this.autoRefreshInterval = null;
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                this.loadSummary();
+                this.startAutoRefresh();
+            }
+
+            bindEvents() {
+                document.getElementById('refreshBtn').addEventListener('click', () => {
+                    this.loadSummary();
+                });
+
+                // Keyboard shortcut: R for refresh
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'r' && !e.target.matches('input, textarea')) {
+                        e.preventDefault();
+                        this.loadSummary();
+                    }
+                });
+            }
+
+            async loadSummary() {
+                this.showLoading(true);
+                this.hideError();
+                this.refreshCount++;
+                document.getElementById('refreshCount').textContent = this.refreshCount;
+
+                try {
+                    const response = await fetch('/chat_summary', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+
+                    const data = await response.json();
+                    this.updateSummaryDisplay(data);
+                    this.updateStats(data);
+
+                    console.log('Summary loaded:', data);
+
+                } catch (error) {
+                    console.error('Error loading summary:', error);
+                    this.showError(error.message);
+                } finally {
+                    this.showLoading(false);
+                }
+            }
+
+            updateSummaryDisplay(data) {
+                document.getElementById('sessionId').textContent = data.session_id || 'Unknown';
+                document.getElementById('timestamp').textContent = new Date().toLocaleTimeString();
+
+                const summaryContent = document.getElementById('summaryContent');
+
+                if (data.summary && data.summary.trim() && data.summary !== "No summary available") {
+                    summaryContent.innerHTML = `<pre>${this.escapeHtml(data.summary)}</pre>`;
+                } else {
+                    summaryContent.innerHTML = `
+                        <div class="no-summary">
+                            <i class="bi bi-chat-square-dots fs-1 text-muted mb-3"></i>
+                            <p>No conversation summary available yet.</p>
+                            <small>Summary will be generated after conversation ends.</small>
+                        </div>
+                    `;
+                }
+            }
+
+            updateStats(data) {
+                document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString();
+
+                const summaryLength = data.summary && data.summary.trim() ?
+                    data.summary.length : 0;
+                document.getElementById('summaryLength').textContent = summaryLength;
+
+                // Simulate system logs (in real implementation, fetch from backend)
+                this.updateSystemLogs(data);
+            }
+
+            updateSystemLogs(data) {
+                const systemLogs = document.getElementById('systemLogs');
+                const timestamp = new Date().toISOString();
+
+                const logEntry = `
+[${timestamp}] INFO: Summary endpoint accessed
+[${timestamp}] INFO: Session ID: ${data.session_id}
+[${timestamp}] INFO: Summary status: ${data.status}
+[${timestamp}] INFO: Summary length: ${data.summary ? data.summary.length : 0} characters
+                `.trim();
+
+                systemLogs.innerHTML = `<pre>${logEntry}</pre>`;
+            }
+
+            showLoading(show) {
+                const spinner = document.querySelector('.loading-spinner');
+                spinner.style.display = show ? 'block' : 'none';
+            }
+
+            showError(message) {
+                const errorAlert = document.querySelector('.error-alert');
+                document.getElementById('errorMessage').textContent = message;
+                errorAlert.style.display = 'block';
+            }
+
+            hideError() {
+                document.querySelector('.error-alert').style.display = 'none';
+            }
+
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            startAutoRefresh() {
+                // Auto-refresh every 30 seconds
+                this.autoRefreshInterval = setInterval(() => {
+                    this.loadSummary();
+                }, 30000);
+            }
+
+            stopAutoRefresh() {
+                if (this.autoRefreshInterval) {
+                    clearInterval(this.autoRefreshInterval);
+                }
+            }
+        }
+
+        // Initialize dashboard
+        const dashboard = new SummaryDashboard();
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            dashboard.stopAutoRefresh();
+        });
+    </script>
+</body>
+</html>

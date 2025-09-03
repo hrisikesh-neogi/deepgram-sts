@@ -1,7 +1,7 @@
 # src/sts_layers/llm_chain.py
 from langchain.prompts import ChatPromptTemplate
-from langchain_core.output_parsers import JsonOutputParser
 from src.constants.llm import llm
+from src.language_layer.json_schemas import LLMResponseSchema
 
 
 class ResponseGenerator:
@@ -22,6 +22,10 @@ class ResponseGenerator:
            {{
                "response": string
            }}
+           
+           
+        Chat History:
+        {chat_history}
 
         ### Examples:
         User Input: "I feel like I can’t handle work anymore."
@@ -46,9 +50,20 @@ class ResponseGenerator:
         Sentiment Score: {sentiment:.2f}
         """)
 
-        self.parser = JsonOutputParser()
-        self.chain = self.prompt | llm | self.parser
+        self.chain = self.prompt | llm.with_structured_output(LLMResponseSchema)
 
-    def run(self, user_input: str, sentiment: float) -> str:
-        result = self.chain.invoke({"user_input": user_input, "sentiment": sentiment})
+    def run(self, 
+            user_input: str, 
+            sentiment: float,
+            chat_history) -> str:
+        
+        result = self.chain.invoke(
+            {
+                "user_input": user_input,
+                "sentiment": sentiment,
+                "chat_history": chat_history
+                
+            }
+            )
+        
         return result["response"]
