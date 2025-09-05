@@ -48,6 +48,19 @@
             font-family: 'Monaco', 'Menlo', monospace;
             font-size: 0.9rem;
             line-height: 1.6;
+            /* Fix for text wrapping */
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            overflow-x: hidden;
+        }
+
+        .summary-content pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            margin: 0;
+            font-family: inherit;
         }
 
         .badge-session {
@@ -74,6 +87,7 @@
             color: #6c757d;
             font-style: italic;
             padding: 3rem;
+            white-space: normal;
         }
 
         .loading-spinner {
@@ -107,6 +121,17 @@
             font-size: 0.9rem;
             text-transform: uppercase;
             letter-spacing: 0.5px;
+        }
+
+        /* System logs specific styling */
+        #systemLogs {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        #systemLogs pre {
+            font-size: 0.8rem;
+            color: #495057;
         }
     </style>
 </head>
@@ -217,7 +242,7 @@
                         <i class="bi bi-terminal"></i>
                         Recent System Logs
                     </h5>
-                    <div class="summary-content" id="systemLogs" style="max-height: 300px; overflow-y: auto;">
+                    <div class="summary-content" id="systemLogs">
                         <div class="text-muted">System logs will appear here...</div>
                     </div>
                 </div>
@@ -293,7 +318,8 @@
                 const summaryContent = document.getElementById('summaryContent');
 
                 if (data.summary && data.summary.trim() && data.summary !== "No summary available") {
-                    summaryContent.innerHTML = `<pre>${this.escapeHtml(data.summary)}</pre>`;
+                    // Display summary as properly wrapped text
+                    summaryContent.innerHTML = `<div>${this.escapeHtml(data.summary)}</div>`;
                 } else {
                     summaryContent.innerHTML = `
                         <div class="no-summary">
@@ -320,12 +346,10 @@
                 const systemLogs = document.getElementById('systemLogs');
                 const timestamp = new Date().toISOString();
 
-                const logEntry = `
-[${timestamp}] INFO: Summary endpoint accessed
+                const logEntry = `[${timestamp}] INFO: Summary endpoint accessed
 [${timestamp}] INFO: Session ID: ${data.session_id}
 [${timestamp}] INFO: Summary status: ${data.status}
-[${timestamp}] INFO: Summary length: ${data.summary ? data.summary.length : 0} characters
-                `.trim();
+[${timestamp}] INFO: Summary length: ${data.summary ? data.summary.length : 0} characters`;
 
                 systemLogs.innerHTML = `<pre>${logEntry}</pre>`;
             }
