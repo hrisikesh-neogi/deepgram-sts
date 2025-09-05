@@ -1,5 +1,9 @@
 // WebSocket connection
-let ws = new WebSocket("ws://localhost:8000/ws");
+//let ws = new WebSocket("ws://localhost:8000/ws");
+// Use correct ws:// or wss:// based on current page
+const wsProto = location.protocol === 'https:' ? 'wss' : 'ws';
+let ws = new WebSocket(`${wsProto}://${location.host}/ws`);
+
 let isListening = false;
 let isMuted = false;
 let isRecording = false;
@@ -145,29 +149,30 @@ function startRecording() {
         ws.send(JSON.stringify({ action: 'start', message: 'start' }));
     }
 }
-
 function stopRecording() {
     isRecording = false;
     isListening = false;
     isMuted = false;
 
-    // Update mic button appearance
     micButton.classList.remove('mic-active');
     micButton.classList.add('mic-inactive');
     micStatus.textContent = 'Start';
     micButton.title = 'Click to start recording';
 
-    // Hide mute button
     muteButton.style.display = 'none';
 
-    // Stop audio recording
     stopAudioRecording();
 
-    // Send stop message to WebSocket
     if (ws.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify({ action: 'stop', message: 'stop' }));
     }
+
+    // Hit the summary endpoint (empty for now)
+    fetch('/chat_summary', { method: 'POST' }).catch(() => {});
+
+
 }
+
 
 function toggleMute() {
     if (!isRecording) return; // Can't mute if not recording
